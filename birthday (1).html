@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday! 🎂</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #0a0015;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .stars {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+  .star {
+    position: absolute; background: white; border-radius: 50%;
+    animation: twinkle 2s infinite alternate;
+  }
+  @keyframes twinkle {
+    0% { opacity: 0.2; transform: scale(1); }
+    100% { opacity: 1; transform: scale(1.4); }
+  }
+
+  .stage {
+    position: relative; z-index: 10; text-align: center;
+    width: 100%; min-height: 100vh;
+    display: flex; align-items: center;
+    justify-content: center; flex-direction: column;
+  }
+
+  /* ── START SCREEN ── */
+  #start-screen {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 30px;
+  }
+  .start-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(36px, 10vw, 72px);
+    color: transparent;
+    background: linear-gradient(135deg, #fbbf24, #f472b6, #a855f7);
+    -webkit-background-clip: text; background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(168,85,247,0.5));
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { filter: drop-shadow(0 0 20px rgba(168,85,247,0.5)); }
+    50%      { filter: drop-shadow(0 0 40px rgba(244,114,182,0.8)); }
+  }
+  .start-subtitle {
+    color: #9d6fff; font-size: 13px;
+    letter-spacing: 3px; text-transform: uppercase;
+  }
+  .start-btn {
+    background: linear-gradient(135deg, #a855f7, #f472b6);
+    border: none; color: #fff;
+    padding: 18px 52px;
+    border-radius: 60px; font-size: 16px;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600; cursor: pointer;
+    letter-spacing: 2px;
+    box-shadow: 0 0 30px rgba(168,85,247,0.5);
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: glow 2s ease-in-out infinite;
+  }
+  .start-btn:hover {
+    transform: scale(1.07);
+    box-shadow: 0 0 50px rgba(244,114,182,0.7);
+  }
+  @keyframes glow {
+    0%,100% { box-shadow: 0 0 30px rgba(168,85,247,0.5); }
+    50%      { box-shadow: 0 0 55px rgba(244,114,182,0.8); }
+  }
+  .music-note {
+    font-size: 36px;
+    animation: noteDance 1.5s ease-in-out infinite;
+  }
+  @keyframes noteDance {
+    0%,100% { transform: rotate(-10deg) scale(1); }
+    50%      { transform: rotate(10deg) scale(1.2); }
+  }
+
+  /* ── COUNTDOWN ── */
+  #countdown-screen {
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: 20px;
+  }
+  .countdown-label {
+    color: #c084fc; font-size: 1.2rem;
+    letter-spacing: 4px; text-transform: uppercase;
+    opacity: 0; animation: fadeIn 0.8s 0.3s forwards;
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  .countdown-number {
+    font-size: clamp(100px, 22vw, 200px);
+    font-weight: 700; color: transparent;
+    background: linear-gradient(135deg, #f472b6, #a855f7, #60a5fa);
+    -webkit-background-clip: text; background-clip: text;
+    line-height: 1;
+    filter: drop-shadow(0 0 30px rgba(168,85,247,0.7));
+    animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn {
+    0%   { transform: scale(0.3); opacity: 0; }
+    100% { transform: scale(1);   opacity: 1; }
+  }
+  @keyframes popOut {
+    0%   { transform: scale(1); opacity: 1; }
+    100% { transform: scale(2); opacity: 0; }
+  }
+  .pop-out { animation: popOut 0.4s cubic-bezier(0.55,0,1,0.45) forwards !important; }
+
+  .countdown-ring {
+    position: absolute;
+    width: clamp(160px, 35vw, 320px);
+    height: clamp(160px, 35vw, 320px);
+    border-radius: 50%; border: 3px solid transparent;
+    background: linear-gradient(#0a0015,#0a0015) padding-box,
+                linear-gradient(135deg,#f472b6,#a855f7,#60a5fa) border-box;
+    animation: rotate 1s linear;
+  }
+  @keyframes rotate {
+    0%   { transform: rotate(0deg) scale(0.8); opacity: 0; }
+    30%  { opacity: 1; }
+    100% { transform: rotate(360deg) scale(1); opacity: 1; }
+  }
+
+  /* music bar visualizer during countdown */
+  .music-bars {
+    display: flex; gap: 5px; align-items: flex-end;
+    height: 36px; margin-top: 6px;
+  }
+  .bar {
+    width: 7px; background: linear-gradient(to top, #a855f7, #f472b6);
+    border-radius: 4px;
+    animation: barBounce 0.5s ease-in-out infinite alternate;
+  }
+  @keyframes barBounce {
+    from { height: 8px; }
+    to   { height: 32px; }
+  }
+
+  /* ── BIRTHDAY SCREEN ── */
+  #birthday-screen {
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 28px; padding: 20px;
+  }
+  .cake-emoji {
+    font-size: clamp(60px, 15vw, 110px);
+    animation: bounce 0.8s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    opacity: 0;
+  }
+  @keyframes bounce {
+    0%   { transform: translateY(-80px) scale(0.5); opacity: 0; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .birthday-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(42px,11vw,96px);
+    color: transparent;
+    background: linear-gradient(135deg,#fbbf24,#f472b6,#a855f7,#60a5fa);
+    background-size: 300% 300%;
+    -webkit-background-clip: text; background-clip: text;
+    filter: drop-shadow(0 0 25px rgba(248,113,113,0.5));
+    animation: appear 0.8s 0.3s cubic-bezier(0.34,1.56,0.64,1) both,
+               shimmer 4s 1s ease infinite;
+    line-height: 1.2;
+  }
+  @keyframes appear {
+    0%   { transform: scale(0.5) rotate(-5deg); opacity: 0; }
+    100% { transform: scale(1)   rotate(0deg);  opacity: 1; }
+  }
+  @keyframes shimmer {
+    0%,100% { background-position: 0% 50%; }
+    50%     { background-position: 100% 50%; }
+  }
+  .wishes-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(168,85,247,0.3);
+    border-radius: 20px; padding: 28px 36px;
+    max-width: 560px; width: 90%;
+    backdrop-filter: blur(10px);
+    animation: slideUp 0.8s 0.7s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes slideUp {
+    0%   { transform: translateY(50px); opacity: 0; }
+    100% { transform: translateY(0);    opacity: 1; }
+  }
+  .wishes-text {
+    color: #e2d9f3;
+    font-size: clamp(14px,3.5vw,17px);
+    line-height: 1.9; font-weight: 300;
+  }
+  .wishes-text strong { color: #f472b6; font-weight: 600; }
+  .emoji-row {
+    font-size: clamp(22px,6vw,34px);
+    animation: slideUp 0.8s 1s both; letter-spacing: 6px;
+  }
+
+  /* music bars on birthday screen */
+  .music-bars-big {
+    display: flex; gap: 6px; align-items: flex-end;
+    height: 48px;
+    animation: slideUp 0.8s 1.2s both;
+  }
+  .bar-big {
+    width: 9px; border-radius: 5px;
+    background: linear-gradient(to top, #a855f7, #f472b6, #fbbf24);
+    animation: barBig 0.4s ease-in-out infinite alternate;
+  }
+  @keyframes barBig {
+    from { height: 10px; }
+    to   { height: 46px; }
+  }
+
+  /* mute button */
+  .mute-btn {
+    position: fixed; top: 18px; right: 18px; z-index: 200;
+    background: rgba(168,85,247,0.2);
+    border: 1px solid rgba(168,85,247,0.5);
+    color: #c084fc; border-radius: 50%;
+    width: 44px; height: 44px;
+    font-size: 20px; cursor: pointer;
+    display: none; align-items: center; justify-content: center;
+    transition: all 0.3s;
+    backdrop-filter: blur(6px);
+  }
+  .mute-btn:hover { background: rgba(168,85,247,0.4); transform: scale(1.1); }
+
+  /* replay */
+  .replay-btn {
+    background: rgba(168,85,247,0.15);
+    border: 1px solid rgba(168,85,247,0.5);
+    color: #c084fc; padding: 10px 28px;
+    border-radius: 50px; font-size: 14px;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer; transition: all 0.3s;
+    animation: slideUp 0.8s 1.5s both; letter-spacing: 1px;
+  }
+  .replay-btn:hover {
+    background: rgba(168,85,247,0.35); transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(168,85,247,0.4);
+  }
+
+  /* confetti / fireworks */
+  .confetti-piece {
+    position: fixed; top: -10px; border-radius: 2px;
+    animation: fall linear forwards; z-index: 50;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+  .firework {
+    position: fixed; width: 6px; height: 6px;
+    border-radius: 50%; pointer-events: none; z-index: 40;
+  }
+  @keyframes burst {
+    0%   { transform: translate(0,0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--tx),var(--ty)) scale(0); opacity: 0; }
+  }
+  .glow-ring {
+    position: fixed; border-radius: 50%;
+    pointer-events: none;
+    animation: expandRing 1s ease-out forwards; z-index: 5;
+  }
+  @keyframes expandRing {
+    0%   { transform: translate(-50%,-50%) scale(0); opacity: 0.8; }
+    100% { transform: translate(-50%,-50%) scale(1); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<button class="mute-btn" id="muteBtn" onclick="toggleMute()" title="Mute/Unmute">🔊</button>
+
+<div class="stage">
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <div class="music-note">🎵</div>
+    <div class="start-title">Birthday Surprise!</div>
+    <div class="start-subtitle">Music ke saath enjoy karein 🎶</div>
+    <button class="start-btn" onclick="startShow()">▶ &nbsp; Shuru Karein</button>
+  </div>
+
+  <!-- COUNTDOWN SCREEN -->
+  <div id="countdown-screen">
+    <div class="countdown-label">Get Ready...</div>
+    <div style="position:relative;display:flex;align-items:center;justify-content:center;">
+      <div class="countdown-ring" id="ring"></div>
+      <div class="countdown-number" id="num">10</div>
+    </div>
+    <div class="music-bars" id="countBars"></div>
+  </div>
+
+  <!-- BIRTHDAY SCREEN -->
+  <div id="birthday-screen">
+    <div class="cake-emoji">🎂</div>
+    <div class="birthday-title">Happy Birthday!</div>
+    <div class="wishes-card">
+      <p class="wishes-text">
+        🌟 <strong>Aaj ka din sirf aap ka hai!</strong><br>
+        May every dream you've ever dared to dream come true.<br><br>
+        🎁 May this year bring you <strong>joy, health, love</strong> and everything your heart desires.<br><br>
+        💫 You deserve all the happiness in the world.<br>
+        <strong>Bahut bahut mubarak ho aap ko!</strong> 🎉
+      </p>
+    </div>
+    <div class="music-bars-big" id="bdayBars"></div>
+    <div class="emoji-row">🎈🎊🥳🎀🎂🌹✨</div>
+    <button class="replay-btn" onclick="replayShow()">↺ Dobara Chalao</button>
+  </div>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   STARS
+══════════════════════════════════════ */
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 120; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const sz = Math.random()*3+1;
+  s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${1.5+Math.random()*2}s;`;
+  starsEl.appendChild(s);
+}
+
+/* music bars */
+const countBarsEl = document.getElementById('countBars');
+for (let i=0;i<9;i++){
+  const b=document.createElement('div');b.className='bar';
+  b.style.animationDelay=(i*0.07)+'s';
+  b.style.animationDuration=(0.35+Math.random()*0.3)+'s';
+  countBarsEl.appendChild(b);
+}
+const bdayBarsEl = document.getElementById('bdayBars');
+const bdayColors=['#f472b6','#a855f7','#60a5fa','#fbbf24','#34d399','#fb923c','#f87171'];
+for (let i=0;i<14;i++){
+  const b=document.createElement('div');b.className='bar-big';
+  b.style.animationDelay=(i*0.06)+'s';
+  b.style.animationDuration=(0.3+Math.random()*0.25)+'s';
+  b.style.background=`linear-gradient(to top,${bdayColors[i%bdayColors.length]},#fff8)`;
+  bdayBarsEl.appendChild(b);
+}
+
+/* ══════════════════════════════════════
+   WEB AUDIO ENGINE
+══════════════════════════════════════ */
+let audioCtx = null;
+let isMuted = false;
+let bdayLoop = null;
+let bdayNodes = [];
+
+function getCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+/* beep — countdown tick */
+function playBeep(freq, dur, vol=0.35, type='sine') {
+  if (isMuted) return;
+  const ctx = getCtx();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(vol, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+  osc.start(ctx.currentTime);
+  osc.stop(ctx.currentTime + dur);
+}
+
+/* countdown tick sounds — each number gets a tone */
+const tickFreqs = [220,233,247,262,277,294,311,330,349,370];
+function playTick(n) {
+  const f = tickFreqs[10-n] || 440;
+  playBeep(f, 0.45, 0.3, 'triangle');
+  setTimeout(()=>playBeep(f*1.5, 0.2, 0.1, 'sine'), 120);
+}
+
+/* final big beep before birthday */
+function playFinal() {
+  if (isMuted) return;
+  const ctx = getCtx();
+  [523,659,784,1047].forEach((f,i)=>{
+    const osc=ctx.createOscillator(), g=ctx.createGain();
+    osc.connect(g); g.connect(ctx.destination);
+    osc.type='triangle'; osc.frequency.value=f;
+    const t=ctx.currentTime+i*0.12;
+    g.gain.setValueAtTime(0.4,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.5);
+    osc.start(t); osc.stop(t+0.5);
+  });
+}
+
+/* ── Happy Birthday melody (looping) ── */
+// Notes: C4=262, D4=294, E4=330, F4=349, G4=392, A4=440, B4=494, C5=523
+const HB_MELODY = [
+  // "Hap-py Birth-day to You"
+  {f:264,d:0.22},{f:264,d:0.22},{f:297,d:0.45},{f:264,d:0.45},{f:352,d:0.45},{f:330,d:0.9},
+  // "Hap-py Birth-day to You"
+  {f:264,d:0.22},{f:264,d:0.22},{f:297,d:0.45},{f:264,d:0.45},{f:396,d:0.45},{f:352,d:0.9},
+  // "Hap-py Birth-day dear [name]"
+  {f:264,d:0.22},{f:264,d:0.22},{f:528,d:0.45},{f:440,d:0.45},{f:352,d:0.45},{f:330,d:0.45},{f:297,d:0.9},
+  // "Hap-py Birth-day to You"
+  {f:468,d:0.22},{f:468,d:0.22},{f:440,d:0.45},{f:352,d:0.45},{f:396,d:0.45},{f:352,d:0.9},
+];
+
+function playHappyBirthdayLoop() {
+  if (isMuted) return;
+  const ctx = getCtx();
+  let t = ctx.currentTime + 0.1;
+  const masterGain = ctx.createGain();
+  masterGain.gain.value = 0.28;
+  masterGain.connect(ctx.destination);
+  bdayNodes.push(masterGain);
+
+  function scheduleBar(startT) {
+    HB_MELODY.forEach(note => {
+      const osc = ctx.createOscillator();
+      const g   = ctx.createGain();
+      osc.connect(g); g.connect(masterGain);
+      osc.type = 'triangle';
+      // add a slight vibrato
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+      lfo.frequency.value = 5.5; lfoG.gain.value = 3;
+      lfo.connect(lfoG); lfoG.connect(osc.frequency);
+      lfo.start(startT); lfo.stop(startT + note.d + 0.05);
+
+      osc.frequency.value = note.f;
+      g.gain.setValueAtTime(0.001, startT);
+      g.gain.linearRampToValueAtTime(1, startT + 0.02);
+      g.gain.setValueAtTime(1, startT + note.d * 0.75);
+      g.gain.exponentialRampToValueAtTime(0.001, startT + note.d + 0.04);
+      osc.start(startT); osc.stop(startT + note.d + 0.06);
+      bdayNodes.push(osc);
+      startT += note.d + 0.03;
+    });
+    return startT + 0.6; // pause before repeat
+  }
+
+  function loop(st) {
+    const nextT = scheduleBar(st);
+    bdayLoop = setTimeout(() => {
+      if (!isMuted) loop(ctx.currentTime + 0.05);
+    }, (nextT - ctx.currentTime) * 1000 - 200);
+  }
+  loop(t);
+}
+
+function stopBirthdayMusic() {
+  clearTimeout(bdayLoop);
+  bdayNodes.forEach(n => { try { n.stop && n.stop(); n.disconnect && n.disconnect(); } catch(e){} });
+  bdayNodes = [];
+}
+
+function toggleMute() {
+  isMuted = !isMuted;
+  document.getElementById('muteBtn').textContent = isMuted ? '🔇' : '🔊';
+  if (isMuted) {
+    stopBirthdayMusic();
+    if (audioCtx) audioCtx.suspend();
+  } else {
+    if (audioCtx) audioCtx.resume();
+    // if on birthday screen, restart music
+    if (document.getElementById('birthday-screen').style.display === 'flex') {
+      playHappyBirthdayLoop();
+    }
+  }
+}
+
+/* ══════════════════════════════════════
+   SCREENS
+══════════════════════════════════════ */
+const startScreen     = document.getElementById('start-screen');
+const countdownScreen = document.getElementById('countdown-screen');
+const birthdayScreen  = document.getElementById('birthday-screen');
+const numEl           = document.getElementById('num');
+const ringEl          = document.getElementById('ring');
+const muteBtn         = document.getElementById('muteBtn');
+
+let countInterval;
+
+function startShow() {
+  getCtx(); // unlock audio context on user gesture
+  startScreen.style.display    = 'none';
+  countdownScreen.style.display = 'flex';
+  birthdayScreen.style.display  = 'none';
+  muteBtn.style.display = 'flex';
+  clearAllConfetti();
+  stopBirthdayMusic();
+
+  ringEl.style.animation = 'none'; void ringEl.offsetWidth;
+  ringEl.style.animation = 'rotate 1s linear';
+
+  let count = 10;
+  numEl.textContent = count;
+  numEl.classList.remove('pop-out');
+  numEl.style.animation = 'none'; void numEl.offsetWidth;
+  numEl.style.animation = 'popIn 0.4s cubic-bezier(0.34,1.56,0.64,1)';
+  playTick(count);
+
+  clearInterval(countInterval);
+  countInterval = setInterval(() => {
+    numEl.classList.add('pop-out');
+    setTimeout(() => {
+      count--;
+      if (count <= 0) {
+        clearInterval(countInterval);
+        playFinal();
+        setTimeout(showBirthday, 500);
+        return;
+      }
+      numEl.classList.remove('pop-out');
+      numEl.style.animation = 'none'; void numEl.offsetWidth;
+      numEl.style.animation = 'popIn 0.4s cubic-bezier(0.34,1.56,0.64,1)';
+      numEl.textContent = count;
+      ringEl.style.animation = 'none'; void ringEl.offsetWidth;
+      ringEl.style.animation = 'rotate 1s linear';
+      playTick(count);
+    }, 380);
+  }, 900);
+}
+
+function replayShow() {
+  stopBirthdayMusic();
+  startScreen.style.display     = 'none';
+  countdownScreen.style.display = 'none';
+  birthdayScreen.style.display  = 'none';
+  // brief pause then start
+  setTimeout(startShow, 100);
+}
+
+function showBirthday() {
+  countdownScreen.style.display = 'none';
+  birthdayScreen.style.display  = 'flex';
+  // Start Happy Birthday music
+  setTimeout(playHappyBirthdayLoop, 400);
+  setTimeout(() => launchConfetti(), 300);
+  setTimeout(() => launchFireworks(), 500);
+  setTimeout(() => launchConfetti(), 1200);
+  setTimeout(() => launchFireworks(), 1800);
+  setTimeout(() => launchConfetti(), 2600);
+}
+
+function clearAllConfetti() {
+  document.querySelectorAll('.confetti-piece,.firework,.glow-ring').forEach(e=>e.remove());
+}
+
+const colors=['#f472b6','#a855f7','#60a5fa','#fbbf24','#34d399','#fb923c','#f87171','#818cf8'];
+
+function launchConfetti() {
+  for (let i=0;i<60;i++){
+    const p=document.createElement('div'); p.className='confetti-piece';
+    p.style.cssText=`left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;border-radius:${Math.random()>0.5?'50%':'2px'};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*0.8}s;`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),4000);
+  }
+}
+
+function launchFireworks() {
+  for (let fw=0;fw<5;fw++){
+    setTimeout(()=>{
+      const cx=15+Math.random()*70, cy=10+Math.random()*50;
+      const color=colors[Math.floor(Math.random()*colors.length)];
+      const ring=document.createElement('div'); ring.className='glow-ring';
+      ring.style.cssText=`left:${cx}vw;top:${cy}vh;width:${80+Math.random()*60}px;height:${80+Math.random()*60}px;border:2px solid ${color};box-shadow:0 0 12px ${color};`;
+      document.body.appendChild(ring); setTimeout(()=>ring.remove(),1100);
+      for(let p=0;p<16;p++){
+        const angle=(p/16)*360,dist=60+Math.random()*60;
+        const tx=Math.cos(angle*Math.PI/180)*dist, ty=Math.sin(angle*Math.PI/180)*dist;
+        const particle=document.createElement('div'); particle.className='firework';
+        particle.style.cssText=`left:${cx}vw;top:${cy}vh;background:${color};box-shadow:0 0 6px ${color};--tx:${tx}px;--ty:${ty}px;animation:burst 0.9s ease-out forwards;animation-delay:${Math.random()*0.2}s;`;
+        document.body.appendChild(particle); setTimeout(()=>particle.remove(),1200);
+      }
+    }, fw*300);
+  }
+}
+</script>
+</body>
+</html>
